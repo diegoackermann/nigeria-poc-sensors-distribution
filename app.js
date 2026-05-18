@@ -6,10 +6,11 @@
 const COLORS = {
   loatsad: '#534AB7',
   new:     '#1D9E75',
+  modelled:'#0F7F8A',
   covered: '#888780',
   dropped: '#BA7517',
   outlier: '#A32D2D',
-  link:    '#888780',
+  link:    '#6F716B',
 };
 
 const loatsad = [
@@ -129,14 +130,27 @@ allSensors.forEach(s => {
   }).addTo(coverageLayer);
 });
 
-// Connection lines from covered/outlier locations to their assigned sensor
-[...covered, ...outliers].forEach(c => {
+// Connection lines from modelled locations to their assigned physical sensor.
+covered.forEach(c => {
   const sensor = allSensors.find(s => c.by.startsWith(s.n));
   if (!sensor) return;
   L.polyline([[c.lat, c.lon], [sensor.lat, sensor.lon]], {
     color: COLORS.link,
     weight: 1,
-    opacity: 0.45,
+    opacity: 0.55,
+    dashArray: '3 5',
+    interactive: false,
+  }).addTo(linkLayer);
+});
+
+// Explicit assignment lines for non-electrified modelled cases.
+outliers.forEach(o => {
+  const sensor = allSensors.find(s => o.by.startsWith(s.n));
+  if (!sensor) return;
+  L.polyline([[o.lat, o.lon], [sensor.lat, sensor.lon]], {
+    color: COLORS.link,
+    weight: 1,
+    opacity: 0.55,
     dashArray: '3 5',
     interactive: false,
   }).addTo(linkLayer);
@@ -158,7 +172,7 @@ loatsad.forEach(l => {
     .on('click', () => renderInfo({
       name: l.n,
       tagColor: COLORS.loatsad,
-      tagText: 'Existing Loatsad sensor',
+      tagText: 'Existing sensor leveraged',
       covers: l.covers,
     }));
 });
@@ -177,17 +191,32 @@ newS.forEach((s, i) => {
     .on('click', () => renderInfo({
       name: `#${i + 1} · ${s.n}`,
       tagColor: COLORS.new,
-      tagText: 'New sensor — install here',
+      tagText: 'Recommended new sensor',
       address: s.addr,
       covers: s.cov && s.cov !== '—' ? s.cov : null,
     }));
 });
 
-// Covered / dropped sites
+function isExistingSensorAssignment(by) {
+  return by.includes('(Loatsad)') ||
+    by.startsWith('Alexander Roundabout') ||
+    by.startsWith('Lekki-Epe');
+}
+
+// Modelled locations represented by nearby sensors
 covered.forEach(c => {
-  const dropped = c.s === 'dropped';
-  const color = dropped ? COLORS.dropped : COLORS.covered;
-  const label = dropped ? 'Dropped — redundant (has power)' : 'Covered — no sensor needed';
+  const noSensorNecessary = c.s === 'dropped';
+  const color = noSensorNecessary ? COLORS.dropped : COLORS.covered;
+  const label = noSensorNecessary
+    ? 'Modelled location · no sensor necessary'
+    : isExistingSensorAssignment(c.by)
+      ? 'Modelled location · represented by existing sensor'
+      : 'Modelled location · represented by recommended sensor';
+  const note = noSensorNecessary
+    ? 'This submitted location has suitable deployment conditions, but no separate sensor is required because a nearby sensor already represents the location within the POC model.'
+    : isExistingSensorAssignment(c.by)
+      ? 'This submitted location is represented by one of the existing Loatsad sensors in the POC model.'
+      : 'This submitted location is represented by a nearby recommended AllUnite sensor in the POC model.';
   L.circleMarker([c.lat, c.lon], {
     radius: 5,
     fillColor: color,
@@ -203,10 +232,11 @@ covered.forEach(c => {
       tagText: label,
       by: c.by,
       distance: c.d,
+      note,
     }));
 });
 
-// Uncovered outliers
+// Non-electrified extended modelled locations
 outliers.forEach(o => {
   L.circleMarker([o.lat, o.lon], {
     radius: 7,
@@ -220,10 +250,10 @@ outliers.forEach(o => {
     .on('click', () => renderInfo({
       name: o.n,
       tagColor: COLORS.outlier,
-      tagText: 'Uncovered — no electricity, too far',
+      tagText: 'Modelled location · non-electrified extended case',
       by: o.by,
       distance: o.d,
-      note: 'Needs solar or generator power before a sensor can be installed.',
+      note: 'This submitted location is not electrified and sits outside the nearby-sensor installation footprint, so no physical POC sensor is recommended here. It remains included as a modelled location in the POC assessment.',
     }));
 });
 
@@ -232,9 +262,8 @@ outliers.forEach(o => {
 const allBoundsPts = [
   ...allSensors.map(s => [s.lat, s.lon]),
   ...covered.map(c => [c.lat, c.lon]),
+  ...outliers.map(o => [o.lat, o.lon]),
 ];
-// Outliers are intentionally excluded so the view stays focused on Lagos metro;
-// they remain visible via pan / zoom out, and any outlier marker is still on the map.
 if (allBoundsPts.length) {
-  map.fitBounds(L.latLngBounds(allBoundsPts).pad(0.12));
+  map.fitBounds(L.latLngBounds(allBoundsPts).pad(0.1));
 }

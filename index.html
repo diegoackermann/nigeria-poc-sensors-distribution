@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Lagos Sensor Coverage — 19 sites, 2 km radius</title>
-  <meta name="description" content="Interactive map of 19 Lagos OOH sensor sites: 4 existing Loatsad units plus 15 new installations, with 2 km coverage rings, covered/dropped locations, and uncovered outliers." />
+  <title>Nigeria POC Sensors Distribution — Presentation V2</title>
+  <meta name="description" content="Client-ready fullscreen map showing the Nigeria POC sensor distribution for Lagos: 19 total sensors, 27 of 30 OAAN sites covered, and 3 unpowered outliers." />
 
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
@@ -17,59 +17,69 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
+  <main class="presentation">
+    <section class="map-stage" aria-label="Nigeria POC sensors distribution presentation map">
+      <div id="map" role="region" aria-label="Map of Lagos sensor sites"></div>
+
+      <header class="topbar">
+        <div class="brand">
       <svg class="logo" viewBox="0 0 32 32" aria-label="Coverage map logo" width="28" height="28">
         <rect width="32" height="32" rx="8" fill="currentColor"/>
         <circle cx="16" cy="16" r="9" fill="none" stroke="#F7F6F2" stroke-width="1.5" stroke-dasharray="2 2"/>
         <circle cx="16" cy="16" r="3.5" fill="#F7F6F2"/>
       </svg>
       <div class="brand-text">
-        <span class="kicker">OOH Sensor Network</span>
-        <h1>Lagos Coverage Plan</h1>
+        <span class="kicker">Nigeria POC · Lagos sensor distribution</span>
+        <h1>Recommended Lagos POC sensor distribution</h1>
       </div>
     </div>
 
     <div class="kpis" role="group" aria-label="Coverage KPIs">
       <div class="kpi">
-        <span class="kpi-label">Existing Loatsad</span>
-        <span class="kpi-value" style="color:var(--c-loatsad)">4</span>
+        <span class="kpi-label">Submitted locations assessed</span>
+        <span class="kpi-value">30</span>
       </div>
       <div class="kpi">
-        <span class="kpi-label">New to install</span>
+        <span class="kpi-label">New installations from submitted list</span>
         <span class="kpi-value" style="color:var(--c-new)">15</span>
       </div>
       <div class="kpi kpi-emph">
-        <span class="kpi-label">Total sensors</span>
-        <span class="kpi-value">19</span>
+        <span class="kpi-label">Modelled submitted locations</span>
+        <span class="kpi-value">15</span>
       </div>
       <div class="kpi">
-        <span class="kpi-label">OAAN sites covered</span>
-        <span class="kpi-value">27<span class="kpi-suffix">/30</span></span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">Unpowered outliers</span>
-        <span class="kpi-value" style="color:var(--c-outlier)">3</span>
+        <span class="kpi-label">Existing support sensors leveraged</span>
+        <span class="kpi-value" style="color:var(--c-loatsad)">4</span>
       </div>
     </div>
-  </header>
-
-  <main class="layout">
-    <section class="map-shell">
-      <div id="map" role="region" aria-label="Map of Lagos sensor sites"></div>
+      </header>
 
       <aside class="panel legend" aria-label="Legend">
         <div class="panel-title">Legend</div>
         <ul>
-          <li><span class="swatch dot" style="background:var(--c-loatsad)"></span>Existing Loatsad sensor <em>(4)</em></li>
-          <li><span class="swatch dot" style="background:var(--c-new)"></span>New sensor — install <em>(15)</em></li>
-          <li><span class="swatch ring" style="border-color:var(--c-covered)"></span>Covered — no sensor needed</li>
-          <li><span class="swatch ring" style="border-color:var(--c-dropped)"></span>Dropped — redundant</li>
-          <li><span class="swatch ring" style="border-color:var(--c-outlier)"></span>Uncovered — no electricity</li>
+          <li class="legend-group">Submitted location outcomes</li>
+          <li><span class="swatch dot" style="background:var(--c-new)"></span>New sensor installation <span class="count">15</span></li>
+          <li class="modelled-master"><span class="swatch ring modelled-simple"></span>Modelled locations <span class="count">15</span></li>
+          <li class="subitem"><span class="swatch ring" style="border-color:var(--c-covered)"></span>Represented by nearby sensor</li>
+          <li class="subitem"><span class="swatch ring" style="border-color:var(--c-nosensor)"></span>No sensor necessary</li>
+          <li class="subitem"><span class="swatch ring" style="border-color:var(--c-outlier)"></span>Non-electrified modelled case</li>
+          <li class="rule"></li>
+          <li class="legend-group">Existing support layer</li>
+          <li><span class="swatch dot" style="background:var(--c-loatsad)"></span>Existing sensors leveraged <span class="count">4</span></li>
           <li class="rule"></li>
           <li><span class="swatch line"></span>2&nbsp;km coverage radius (dashed)</li>
           <li><span class="swatch link"></span>Coverage assignment line</li>
         </ul>
+      </aside>
+
+      <aside class="panel result-card" aria-label="Coverage result summary">
+        <div class="panel-title">Coverage result</div>
+        <p><strong>All 30 submitted OAAN locations were assessed.</strong> AllUnite recommends 15 new sensor installations, supported by 4 existing sensors. The remaining 15 submitted locations are included as modelled locations, represented through nearby sensors or extended modelling logic, creating a representative POC network while keeping deployment efficient and focused.</p>
+        <div class="result-grid" aria-label="Executive summary">
+          <span><b>15</b> new installations</span>
+          <span><b>15</b> modelled locations</span>
+          <span><b>3</b> of modelled are non-electrified cases</span>
+        </div>
       </aside>
 
       <aside class="panel info" id="info" aria-live="polite">
@@ -78,12 +88,12 @@
           <p class="info-hint">Click any marker to inspect coverage, address, and the nearest assigned sensor.</p>
         </div>
       </aside>
-    </section>
 
-    <footer class="footnote">
+      <footer class="footnote">
       <span>Tiles © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a> · data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</span>
       <span>Coverage radius: 2&nbsp;km · Map projection: Web Mercator</span>
-    </footer>
+      </footer>
+    </section>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
