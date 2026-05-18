@@ -1,10 +1,10 @@
-# Nigeria RFP
+# Nigeria POC Sensors Distribution
 
-This repository contains project material for the Nigeria RFP workstream.
+This repository contains the Nigeria POC sensors distribution map and supporting files.
 
 ## Contents
 
-- `Nigeria POC Sensor Distribution/` — interactive Lagos sensor distribution and coverage map for the POC discussion.
+- `Nigeria POC Sensors Distribution/` — interactive Lagos sensor distribution and coverage map for the POC discussion.
 
 ## Sharing
 

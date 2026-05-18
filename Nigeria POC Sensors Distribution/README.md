@@ -1,4 +1,4 @@
-# Nigeria POC Sensor Distribution
+# Nigeria POC Sensors Distribution
 
 Interactive Lagos sensor distribution map for the Nigeria POC.
 
